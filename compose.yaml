@@ -8,8 +8,9 @@ services:
       OTEL_SERVICE_NAME: "inventory-service"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
+      OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
-      - '5432'
+      - '8080:8080'
     networks:
       - ecommerce
     depends_on:
@@ -21,6 +22,7 @@ services:
       OTEL_SERVICE_NAME: "order-service"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
+      OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
       - '5432'
     networks:
@@ -34,6 +36,7 @@ services:
       OTEL_SERVICE_NAME: "product-service"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
+      OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
       - '5432'
     networks:

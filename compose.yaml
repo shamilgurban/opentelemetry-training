@@ -10,7 +10,7 @@ services:
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
-      - '8080:8080'
+      - '8186:8186'
     networks:
       - ecommerce
     depends_on:
@@ -24,7 +24,7 @@ services:
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
-      - '5432'
+      - '8080:8080'
     networks:
       - ecommerce
     depends_on:
@@ -38,7 +38,7 @@ services:
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
     ports:
-      - '5432'
+      - '8181:8181'
     networks:
       - ecommerce
     depends_on:
@@ -102,6 +102,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
       - '--web.enable-otlp-receiver'
+      - '--enable-feature=native-histograms'
     ports:
       - 9090:9090
     networks:

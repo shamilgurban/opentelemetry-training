@@ -37,7 +37,7 @@ public class OrderService {
                 .toList();
 
         InventoryResponse[] inventoryResponses = webClient.get()
-                .uri("http://localhost:8186/api/v1/inventory",
+                .uri("http://inventory-service:8186/api/v1/inventory",
                         uriBuilder -> uriBuilder.queryParam("skuCode", skuCodes).build())
                 .retrieve()
                 .bodyToMono(InventoryResponse[].class)

@@ -7,43 +7,25 @@ otelcol.receiver.otlp "default" {
   }
 
   output {
-    logs = [otelcol.processor.transform.default.input]
+    traces = [otelcol.exporter.otlphttp.traces.input]
+    metrics = [otelcol.exporter.otlphttp.metrics.input]
+    logs = [otelcol.exporter.otlphttp.logs.input]
   }
 }
 
 
-otelcol.processor.transform "default" {
-  error_mode = "ignore"
-
-  log_statements {
-    context = "resource"
-    statements = [
-      `keep_keys(attributes, ["service.name", "host.name"])`,
-    ]
-  }
-
-  output {
-      logs = [otelcol.exporter.loki.default.input]
-  }
+otelcol.exporter.otlphttp "logs" {
+    client {
+      endpoint =  "http://loki:3100/otlp"
+    }
 }
-
-otelcol.exporter.loki "default" {
-  forward_to = [loki.process.default.receiver]
+otelcol.exporter.otlphttp "metrics" {
+    client {
+      endpoint =  "http://prometheus:9090/api/v1/otlp"
+    }
 }
-
-
-loki.process "default" {
-  forward_to = [loki.write.default.receiver]
-
-
-  stage.label_keep {
-    values = [ "job", "level" ]
-  }
-
-}
-
-loki.write "default" {
-    endpoint {
-        url = "http://loki:3100/loki/api/v1/push"
+otelcol.exporter.otlphttp "traces" {
+    client {
+      endpoint =  "http://tempo:4318"
     }
 }

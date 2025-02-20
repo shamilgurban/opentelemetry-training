@@ -1,0 +1,76 @@
+networks:
+  ecommerce:
+
+services:
+  inventory-service:
+    build: ./inventory-service
+    environment:
+      OTEL_SERVICE_NAME: "inventory-service"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
+    ports:
+      - '5432'
+    networks:
+      - ecommerce
+    depends_on:
+      - postgres
+      - alloy
+  order-service:
+    build: ./order-service
+    environment:
+      OTEL_SERVICE_NAME: "order-service"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
+    ports:
+      - '5432'
+    networks:
+      - ecommerce
+    depends_on:
+      - postgres
+      - alloy
+  product-service:
+    build: ./product-service
+    environment:
+      OTEL_SERVICE_NAME: "product-service"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
+    ports:
+      - '5432'
+    networks:
+      - ecommerce
+    depends_on:
+      - mongodb
+      - alloy
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      - 'POSTGRES_DB=mydatabase'
+      - 'POSTGRES_PASSWORD=secret'
+      - 'POSTGRES_USER=myuser'
+    ports:
+      - '5432:5432'
+    networks:
+      - ecommerce
+
+  mongodb:
+    image: 'mongo:latest'
+    environment:
+      - 'MONGO_INITDB_DATABASE=mydatabase'
+      - 'MONGO_INITDB_ROOT_PASSWORD=secret'
+      - 'MONGO_INITDB_ROOT_USERNAME=root'
+    ports:
+      - '27017:27017'
+    networks:
+      - ecommerce
+  alloy:
+    image: grafana/alloy
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - "./config.alloy:/etc/alloy/config.alloy"
+    command: [
+      "run",
+      "--server.http.listen-addr=0.0.0.0:12345",
+      "--stability.level=public-preview",
+      "/etc/alloy/config.alloy",
+    ]
+    networks:
+      - ecommerce

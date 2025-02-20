@@ -1,0 +1,49 @@
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    logs = [otelcol.processor.transform.default.input]
+  }
+}
+
+
+otelcol.processor.transform "default" {
+  error_mode = "ignore"
+
+  log_statements {
+    context = "resource"
+    statements = [
+      `keep_keys(attributes, ["service.name", "host.name"])`,
+    ]
+  }
+
+  output {
+      logs = [otelcol.exporter.loki.default.input]
+  }
+}
+
+otelcol.exporter.loki "default" {
+  forward_to = [loki.process.default.receiver]
+}
+
+
+loki.process "default" {
+  forward_to = [loki.write.default.receiver]
+
+
+  stage.label_keep {
+    values = [ "job", "level" ]
+  }
+
+}
+
+loki.write "default" {
+    endpoint {
+        url = "http://loki:3100/loki/api/v1/push"
+    }
+}

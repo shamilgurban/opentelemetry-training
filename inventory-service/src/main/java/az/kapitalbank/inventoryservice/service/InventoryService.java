@@ -4,7 +4,6 @@ package az.kapitalbank.inventoryservice.service;
 import az.kapitalbank.inventoryservice.dto.InventoryRequest;
 import az.kapitalbank.inventoryservice.dto.InventoryResponse;
 import az.kapitalbank.inventoryservice.entity.Inventory;
-import az.kapitalbank.inventoryservice.mapper.InventoryMapper;
 import az.kapitalbank.inventoryservice.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InventoryService {
     private final InventoryRepository inventoryRepository;
-    private final InventoryMapper inventoryMapper;
 
     @Transactional(readOnly = true)
     public List<InventoryResponse> isInStock(List<String> skuCode) {
@@ -30,16 +28,18 @@ public class InventoryService {
 
     public InventoryResponse save(InventoryRequest inventoryRequest) {
        var inventoryOptional = inventoryRepository.findBySkuCode(inventoryRequest.getSkuCode());
-
+       Inventory inventory;
        if (inventoryOptional.isEmpty()) {
-           var inventory = new Inventory(inventoryRequest.getSkuCode(), inventoryRequest.getQuantity());
-           return inventoryMapper.mapToResponse(inventoryRepository.save(inventory));
+           inventory = new Inventory(inventoryRequest.getSkuCode(), inventoryRequest.getQuantity());
        } else {
-           var inventory = inventoryOptional.get();
+           inventory = inventoryOptional.get();
            var updatedQuantity = inventory.getQuantity() + inventoryRequest.getQuantity();
            inventory.setQuantity(updatedQuantity);
-           return inventoryMapper.mapToResponse(inventoryRepository.save(inventory));
        }
+        return InventoryResponse.builder()
+                .skuCode(inventory.getSkuCode())
+                .isInStock(inventory.getQuantity() > 0)
+                .build();
     }
 
 }

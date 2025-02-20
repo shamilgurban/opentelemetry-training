@@ -15,7 +15,7 @@ This project demonstrates a microservices architecture with OpenTelemetry integr
 
 ### Inventory Service (Port: 8186)
 - Acts as a warehouse management system
-- Identifies products by skuCode (uses Product Service's ID as skuCode)
+- Identifies products by skuCode
 - Capabilities:
   - Check product availability
   - Add stock manually

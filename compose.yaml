@@ -9,6 +9,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
+      OTEL_METRIC_EXPORT_INTERVAL: 15000
     ports:
       - '8186:8186'
     networks:
@@ -23,6 +24,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
+      OTEL_METRIC_EXPORT_INTERVAL: 15000
     ports:
       - '8080:8080'
     networks:
@@ -37,6 +39,7 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
       OTEL_EXPORTER_OTLP_METRICS_DEFAULT_HISTOGRAM_AGGREGATION: "BASE2_EXPONENTIAL_BUCKET_HISTOGRAM"
+      OTEL_METRIC_EXPORT_INTERVAL: 15000
     ports:
       - '8181:8181'
     networks:
@@ -103,6 +106,7 @@ services:
       - '--storage.tsdb.path=/prometheus'
       - '--web.enable-otlp-receiver'
       - '--enable-feature=native-histograms'
+      - '--enable-feature=exemplar-storage'
     ports:
       - 9090:9090
     networks:
@@ -144,6 +148,11 @@ services:
             httpMethod: GET
             streamingEnabled:
               search: true
+            tracesToLogs:
+              datasourceUid: Logs
+              filterByTraceID: false
+              spanStartTimeShift: "-1m"
+              spanEndTimeShift: "1m"
         - name: Metrics
           type: prometheus
           access: proxy 
@@ -152,7 +161,11 @@ services:
           basicAuth: false
           isDefault: true
           version: 1
-          editable: false
+          editable: true
+          jsonData:
+            exemplarTraceIdDestinations:
+              - datasourceUid: tempo
+                name: trace_id
         EOF
         /run.sh
     image: grafana/grafana:latest

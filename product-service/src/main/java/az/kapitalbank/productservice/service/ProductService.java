@@ -15,13 +15,17 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class ProductService {
 
     private final ProductMapper productMapper;
 
     private final ProductRepository productRepository;
+
+    public ProductService(ProductMapper productMapper, ProductRepository productRepository) {
+        this.productMapper = productMapper;
+        this.productRepository = productRepository;
+    }
 
 
     public ProductResponse save(ProductRequest productRequest) {

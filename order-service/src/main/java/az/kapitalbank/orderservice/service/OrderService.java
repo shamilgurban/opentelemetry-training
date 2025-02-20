@@ -18,11 +18,16 @@ import java.util.UUID;
 
 @Service
 @Transactional
-@RequiredArgsConstructor
 public class OrderService {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final WebClient webClient;
+
+    public OrderService(OrderRepository orderRepository, OrderMapper orderMapper, WebClient webClient) {
+        this.orderRepository = orderRepository;
+        this.orderMapper = orderMapper;
+        this.webClient = webClient;
+    }
 
     public OrderResponse placeOrder(OrderRequest request) {
         Order order = orderMapper.map(request);

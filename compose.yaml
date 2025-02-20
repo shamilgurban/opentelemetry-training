@@ -20,6 +20,7 @@ services:
     environment:
       OTEL_SERVICE_NAME: "order-service"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
     ports:
       - '5432'
     networks:
@@ -32,6 +33,7 @@ services:
     environment:
       OTEL_SERVICE_NAME: "product-service"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://alloy:4317"
+      OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
     ports:
       - '5432'
     networks:

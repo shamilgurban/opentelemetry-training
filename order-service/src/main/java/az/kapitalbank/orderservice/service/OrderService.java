@@ -41,14 +41,14 @@ public class OrderService {
                 .map(OrderItem::getSkuCode)
                 .toList();
 
-        InventoryResponse[] inventoryResponses = webClient.get()
+        var inventoryResponses = Arrays.stream(Objects.requireNonNull(webClient.get()
                 .uri("http://inventory-service:8186/api/v1/inventory",
                         uriBuilder -> uriBuilder.queryParam("skuCode", skuCodes).build())
                 .retrieve()
                 .bodyToMono(InventoryResponse[].class)
-                .block();
+                .block())).map(InventoryResponse::getSkuCode).collect(Collectors.toSet());
 
-        boolean allProductsInStock = Arrays.stream(inventoryResponses).allMatch(InventoryResponse::getIsInStock);
+        boolean allProductsInStock = inventoryResponses.containsAll(skuCodes);
 
         if (allProductsInStock) {
             savedOrder = orderRepository.save(order);

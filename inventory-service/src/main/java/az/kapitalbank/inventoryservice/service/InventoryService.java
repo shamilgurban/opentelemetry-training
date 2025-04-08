@@ -18,7 +18,7 @@ public class InventoryService {
         this.inventoryRepository = inventoryRepository;
     }
 
-    @Transactional(readOnly = true)
+
     public List<InventoryResponse> isInStock(List<String> skuCode) {
         return inventoryRepository.findBySkuCodeIn(skuCode).stream()
                 .map(inventory -> InventoryResponse.builder()
@@ -28,6 +28,7 @@ public class InventoryService {
                 ).toList();
     }
 
+    @Transactional
     public InventoryResponse save(InventoryRequest inventoryRequest) {
        var inventoryOptional = inventoryRepository.findBySkuCode(inventoryRequest.getSkuCode());
        Inventory inventory;
@@ -38,6 +39,9 @@ public class InventoryService {
            var updatedQuantity = inventory.getQuantity() + inventoryRequest.getQuantity();
            inventory.setQuantity(updatedQuantity);
        }
+       
+       inventoryRepository.save(inventory);
+
         return InventoryResponse.builder()
                 .skuCode(inventory.getSkuCode())
                 .isInStock(inventory.getQuantity() > 0)
